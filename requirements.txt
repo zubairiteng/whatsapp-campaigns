@@ -1,0 +1,7 @@
+Flask>=3.0
+waitress>=3.0
+requests>=2.31
+phonenumbers>=8.13
+openpyxl>=3.1
+xlrd>=2.0.1
+playwright>=1.44

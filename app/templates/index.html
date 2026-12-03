@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__BRAND_NAME__ · WhatsApp Campaigns</title>
+<link rel="icon" href="/logo.png">
+<style>
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#1b2630; --muted:#5d6b78; --line:#d9e0e6;
+  --accent:#0a6e57; --accent-ink:#ffffff; --accent-soft:#dcefe9;
+  --pending:#c9d2da; --sent:#8fb8d9; --delivered:#3f8f6b; --read:#0a6e57; --failed:#c0412f; --skipped:#d9a441;
+  --danger:#c0412f; --warn-bg:#fbf1dc;
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#12181e; --surface:#1a232b; --ink:#e6ecf1; --muted:#93a1ad; --line:#2c3943;
+  --accent:#3fb893; --accent-ink:#06231b; --accent-soft:#17352d; --pending:#41505b; --warn-bg:#3a2f14;}
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{display:grid;grid-template-columns:290px 1fr;height:100%}
+aside{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+aside header{padding:16px 18px 12px}
+.logobox{display:inline-block;background:#fff;border-radius:10px;padding:5px 10px;margin-bottom:10px;border:1px solid var(--line)}
+.logobox img{height:46px;display:block}
+.brandfoot{border-top:1px solid var(--line);padding:10px 18px 12px;font-size:12.5px;color:var(--muted);line-height:1.6}
+.brandfoot b{color:var(--ink);display:block;font-size:13px}
+.brandfoot a{color:var(--muted);text-decoration:none;display:block}
+.brandfoot a:hover{color:var(--accent);text-decoration:underline}
+aside h1{font-size:17px;margin:0;font-weight:650;letter-spacing:-.01em}
+aside .sub{color:var(--muted);font-size:13px}
+.list{overflow:auto;flex:1;padding:6px 10px}
+.item{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:10px 10px;cursor:pointer;margin-bottom:2px}
+.item:hover{background:var(--bg)}
+.item.on{background:var(--accent-soft);border-color:transparent}
+.item .t{font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.item .m{color:var(--muted);font-size:12.5px;margin-top:2px}
+.badge{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.badge.running{background:var(--accent);color:var(--accent-ink)}
+.badge.scheduled{background:#dbe8f5;color:#1d4a75}
+.badge.completed{background:var(--accent-soft);color:var(--accent)}
+.badge.paused{background:var(--warn-bg);color:#8a5a00}
+.side-foot{border-top:1px solid var(--line);padding:10px}
+main{overflow:auto;padding:26px 32px 60px;min-width:0}
+.wrap{max-width:900px;margin:0 auto}
+h2{font-size:22px;margin:0 0 4px;letter-spacing:-.015em}
+h3{font-size:16px;margin:0 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-top:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.hint{color:var(--muted);font-size:13px;margin-top:4px}
+input[type=text],input[type=password],input[type=number],input[type=datetime-local],select,textarea{
+  width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface)}
+textarea{min-height:110px;resize:vertical}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:7px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:18px}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:9px 14px;cursor:pointer;font-weight:600;color:var(--muted)}
+.tab.on{color:var(--ink);border-bottom-color:var(--accent)}
+/* the one distinctive element: delivery bar */
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--pending);margin:10px 0 8px}
+.bar span{display:block;height:100%;transition:width .4s}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+.pill{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;color:#fff}
+.alert{padding:10px 14px;border-radius:8px;background:var(--warn-bg);margin-top:12px;font-size:14px}
+.alert.err{background:#f9dedb;color:#7d2418}
+@media (prefers-color-scheme: dark){.alert.err{background:#4a1f19;color:#f5b8af}}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;max-width:420px;z-index:50}
+.empty{text-align:center;color:var(--muted);padding:60px 20px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:0;font-weight:500;cursor:pointer}
+.seg input{width:auto}
+.seg label.on{border-color:var(--accent);background:var(--accent-soft)}
+code{background:var(--bg);padding:1px 6px;border-radius:5px;font-size:13px;word-break:break-all}
+.preview{max-width:220px;max-height:180px;border-radius:8px;border:1px solid var(--line);display:block;margin:8px 0}
+@media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}aside{max-height:40vh}main{padding:18px}.grid2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <header>
+      <div class="logobox"><img src="/logo.png" alt="__BRAND_NAME__"></div>
+      <h1>WhatsApp Campaigns</h1>
+      <div class="sub" id="acct">Not connected</div>
+    </header>
+    <div class="row" style="padding:0 18px 10px">
+      <button class="btn primary" id="newBtn" style="flex:1">New campaign</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="side-foot row">
+      <button class="btn" id="setBtn" style="flex:1">Settings</button>
+      <button class="btn" id="optBtn" style="flex:1">Opt-outs</button>
+    </div>
+    <div class="brandfoot"><b>__BRAND_NAME__</b>
+      <a href="mailto:__BRAND_EMAIL__">__BRAND_EMAIL__</a>
+      <a href="tel:__BRAND_TEL__">__BRAND_PHONE__</a></div>
+  </aside>
+  <main><div class="wrap" id="view"></div></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let connMode = 'api', qrTimer = null, aiOn = false, mic = null;
+let campaigns = [], current = null, tab = 'message', view = 'campaign', timer = null, cdata = null, tplCache = null;
+
+async function api(path, opts = {}) {
+  if (opts.body && !(opts.body instanceof FormData)) {
+    opts.headers = {'Content-Type': 'application/json'}; opts.body = JSON.stringify(opts.body);
+  }
+  const r = await fetch('/api' + path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3800); }
+async function act(fn) { try { return await fn(); } catch (e) { toast(e.message); } }
+
+const STATUS_COLORS = {pending:'var(--pending)', sent:'var(--sent)', delivered:'var(--delivered)', read:'var(--read)', failed:'var(--failed)', skipped:'var(--skipped)'};
+const STATUS_LABEL = {draft:'Draft', scheduled:'Scheduled', running:'Sending', paused:'Paused', completed:'Done'};
+const MODE_LABEL = {text:'Text only', image:'Image', template:'Approved template'};
+
+function fmtLocal(iso) { return iso ? new Date(iso).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}) : ''; }
+
+async function loadList(keepView) {
+  campaigns = await api('/campaigns');
+  const el = $('#list');
+  el.innerHTML = campaigns.length ? campaigns.map(c => `
+    <button class="item ${current === c.id && view === 'campaign' ? 'on' : ''}" data-id="${c.id}">
+      <div class="t"><span>${esc(c.name)}</span><span class="badge ${c.status}">${STATUS_LABEL[c.status]}</span></div>
+      <div class="m">${c.stats.total} contacts · ${c.stats.sent + c.stats.delivered + c.stats.read} sent</div>
+    </button>`).join('') : '<div class="hint" style="padding:12px">No campaigns yet.</div>';
+  el.querySelectorAll('.item').forEach(b => b.onclick = () => openCampaign(+b.dataset.id));
+  if (!keepView && !campaigns.length && view === 'campaign') renderEmpty();
+}
+
+function renderEmpty() {
+  $('#view').innerHTML = `<div class="empty"><h2>Create your first campaign</h2>
+   <p>A campaign holds its own contacts, message, image, schedule and delivery history.</p>
+   <button class="btn primary" onclick="newCampaign()">New campaign</button></div>`;
+}
+
+async function newCampaign() {
+  const name = prompt('Campaign name (for example, Shirts – November sale)');
+  if (!name) return;
+  await act(async () => { const c = await api('/campaigns', {method:'POST', body:{name}}); await loadList(); openCampaign(c.id); });
+}
+$('#newBtn').onclick = newCampaign;
+
+async function openCampaign(id) {
+  current = id; view = 'campaign'; tab = 'message'; clearInterval(timer); clearInterval(qrTimer);
+  await refreshCampaign(true); await loadList(true);
+  timer = setInterval(async () => { if (view === 'campaign' && cdata && (cdata.running || cdata.status === 'scheduled')) { await refreshCampaign(false); loadList(true); } }, 3000);
+}
+
+async function refreshCampaign(full) {
+  cdata = await api('/campaigns/' + current);
+  if (full) renderCampaign(); else renderStatusArea();
+}
+
+function barHtml(s) {
+  const total = s.total || 1;
+  const order = ['read','delivered','sent','failed','skipped','pending'];
+  return `<div class="bar" role="img" aria-label="Delivery progress">${order.map(k => `<span style="width:${s[k]/total*100}%;background:${STATUS_COLORS[k]}" title="${k}: ${s[k]}"></span>`).join('')}</div>
+  <div class="legend">${order.map(k => `<span><i class="dot" style="background:${STATUS_COLORS[k]}"></i>${k[0].toUpperCase()+k.slice(1)} <b>${s[k]}</b></span>`).join('')}</div>`;
+}
+
+function statusArea() {
+  const c = cdata, s = c.stats;
+  let actions = '';
+  if (c.running) actions = `<button class="btn" onclick="ctl('pause')">Pause</button>`;
+  else if (c.status === 'scheduled') actions = `<span class="hint">Sends ${fmtLocal(c.scheduled_at)}. Keep the app open.</span> <button class="btn" onclick="ctl('pause')">Cancel schedule</button>`;
+  else {
+    const label = (s.sent + s.delivered + s.read + s.failed) > 0 ? 'Resume sending' : 'Send now';
+    actions = `<button class="btn primary" onclick="ctl('start')">${label}</button>
+      <input type="datetime-local" id="when" style="width:auto"><button class="btn" onclick="schedule()">Schedule</button>`;
+    if (s.failed) actions += ` <button class="btn" onclick="retry()">Retry ${s.failed} failed</button>`;
+  }
+  return `<div class="card" id="statusCard">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Delivery</h3><span class="badge ${c.status}">${STATUS_LABEL[c.status]}</span></div>
+    ${barHtml(s)}
+    ${c.running && c.activity ? `<div class="hint" style="margin-top:6px">⏳ ${esc(c.activity)}</div>` : ''}
+    ${c.last_error ? `<div class="alert err">${esc(c.last_error)}</div>` : ''}
+    <div class="row" style="margin-top:14px">${actions}</div>
+  </div>`;
+}
+function renderStatusArea() { const old = $('#statusCard'); if (old) { const keep = $('#when') ? $('#when').value : ''; old.outerHTML = statusArea(); if (keep && $('#when')) $('#when').value = keep; } if (tab === 'history') loadHistory(); }
+
+function renderCampaign() {
+  const c = cdata;
+  $('#view').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <div><h2>${esc(c.name)}</h2><div class="hint">${MODE_LABEL[c.mode]} · ${c.stats.total} contacts</div></div>
+      <div class="row"><button class="btn" onclick="rename()">Rename</button><button class="btn" onclick="dup()">Duplicate</button><button class="btn danger" onclick="del()">Delete</button></div>
+    </div>
+    ${statusArea()}
+    <div class="tabs">
+      ${[['message','Message'],['contacts','Contacts'],['history','History']].map(([k,l]) => `<button class="tab ${tab===k?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('')}
+    </div>
+    <div id="tabBody"></div>`;
+  renderTab();
+}
+function setTab(t) { tab = t; document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.textContent.toLowerCase() === t)); renderTab(); }
+function renderTab() { ({message: renderMessage, contacts: renderContacts, history: renderHistory})[tab](); }
+
+/* ------------------------------ message tab ------------------------------ */
+function renderMessage() {
+  const c = cdata, locked = c.running;
+  const imgBlock = (c.mode === 'image' || (c.mode === 'template' && c.template_header === 'image')) ? `
+    <label>Image (JPG or PNG, up to 5 MB)</label>
+    ${c.has_image ? `<img class="preview" src="/api/campaigns/${c.id}/image?${Date.now()}" alt="Campaign image">` : ''}
+    <div class="row"><input type="file" id="imgFile" accept=".jpg,.jpeg,.png">
+    ${c.has_image ? '<button class="btn" onclick="rmImage()">Remove image</button>' : ''}</div>` : '';
+  $('#tabBody').innerHTML = `<div class="card">
+    <label>Message type</label>
+    <div class="seg" id="modeSeg">${Object.entries(MODE_LABEL).filter(([k]) => connMode !== 'qr' || k !== 'template').map(([k,l]) => `<label class="${c.mode===k?'on':''}"><input type="radio" name="mode" value="${k}" ${c.mode===k?'checked':''} ${locked?'disabled':''}>${l}</label>`).join('')}</div>
+    ${c.mode === 'text' ? `<div class="hint">${connMode === 'qr' ? 'Sent through your linked WhatsApp, one message at a time with safety delays.' : 'Free-form text. WhatsApp only delivers this to people who messaged you in the last 24 hours. For cold marketing use an approved template.'}</div>
+      <div class="row" style="justify-content:space-between;margin-top:12px"><label style="margin:0">Message</label>${micBtn('body','message',locked)}</div>
+      <textarea id="body" ${locked?'disabled':''}>${esc(c.body_text)}</textarea><div class="hint" id="micMsg"></div>
+      <div class="hint">Personalise with <code>{name}</code>, <code>{first_name}</code> or any column from your contact file, such as <code>{city}</code>.</div>` : ''}
+    ${c.mode === 'image' ? `<div class="hint">Free-form image. Same 24-hour rule as text messages.</div>
+      ${imgBlock}
+      <div class="row" style="justify-content:space-between;margin-top:12px"><label style="margin:0">Caption (optional – leave empty to send the image alone)</label>${micBtn('caption','caption',locked)}</div>
+      <textarea id="caption" style="min-height:80px" ${locked?'disabled':''}>${esc(c.caption)}</textarea><div class="hint" id="micMsg"></div>` : ''}
+    ${connMode === 'qr' && c.mode === 'template' ? '<div class="alert err">Templates only work with the Official API. Choose Text or Image above.</div>' : ''}
+    ${c.mode === 'template' && connMode !== 'qr' ? templateForm(locked) + imgBlock : ''}
+    <div class="row" style="margin-top:16px">
+      <button class="btn primary" id="saveMsg" ${locked?'disabled':''}>Save message</button>
+      <input type="text" id="testNum" placeholder="Test number, e.g. 923001234567" style="width:260px">
+      <button class="btn" id="testBtn">Send test</button>
+    </div>
+  </div>`;
+  document.querySelectorAll('#modeSeg input').forEach(i => i.onchange = async () => { await saveMessage({mode: i.value}); });
+  $('#saveMsg').onclick = () => saveMessage({}).then(() => toast('Saved'));
+  $('#testBtn').onclick = () => act(async () => { await saveMessage({}); await api(`/campaigns/${c.id}/test`, {method:'POST', body:{phone:$('#testNum').value}}); toast('Test message accepted by WhatsApp'); });
+  const f = $('#imgFile'); if (f) f.onchange = () => act(async () => { const fd = new FormData(); fd.append('file', f.files[0]); cdata = await api(`/campaigns/${c.id}/image`, {method:'POST', body:fd}); renderMessage(); });
+  document.querySelectorAll('[data-mic]').forEach(b => b.onclick = () => toggleMic(b));
+  if (c.mode === 'template' && connMode !== 'qr') bindTemplate();
+}
+
+function templateForm(locked) {
+  const c = cdata;
+  return `<div class="hint">Marketing messages to people who have not just messaged you must use a template approved by Meta. Create templates in WhatsApp Manager, then load them here.</div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="loadTpl">Load my templates</button><span class="hint" id="tplMsg"></span></div>
+  <div class="grid2">
+    <div><label>Template name</label><input type="text" id="tplName" value="${esc(c.template_name)}" ${locked?'disabled':''}></div>
+    <div><label>Language code</label><input type="text" id="tplLang" value="${esc(c.template_language)}" ${locked?'disabled':''}></div>
+  </div>
+  <div id="tplPick"></div>
+  <label>Contact fields for {{1}}, {{2}}… (comma separated, in order)</label>
+  <input type="text" id="tplVars" value="${esc(c.template_vars.join(', '))}" placeholder="first_name, city" ${locked?'disabled':''}>
+  <div class="hint">Every contact must have a value for each field, otherwise that contact is marked failed instead of sending a broken message. <code>name</code> and <code>first_name</code> are always available.</div>
+  <label>Template header</label>
+  <select id="tplHeader" ${locked?'disabled':''}><option value="none" ${c.template_header==='none'?'selected':''}>No header / text header</option><option value="image" ${c.template_header==='image'?'selected':''}>Image header</option></select>`;
+}
+function bindTemplate() {
+  $('#loadTpl').onclick = () => act(async () => {
+    $('#tplMsg').textContent = 'Loading…';
+    tplCache = await api('/templates'); $('#tplMsg').textContent = `${tplCache.length} templates found`;
+    $('#tplPick').innerHTML = `<label>Pick a template</label><select id="tplSel"><option value="">–</option>${tplCache.map((t,i) => `<option value="${i}" ${t.status!=='APPROVED'?'disabled':''}>${esc(t.name)} (${t.language}) – ${t.status}</option>`).join('')}</select><div class="hint" id="tplBody"></div>`;
+    $('#tplSel').onchange = e => { const t = tplCache[e.target.value]; if (!t) return;
+      $('#tplName').value = t.name; $('#tplLang').value = t.language;
+      $('#tplHeader').value = t.header === 'image' ? 'image' : 'none';
+      $('#tplBody').textContent = `${t.category} · ${t.vars} variable(s) · ${t.body}`; };
+  });
+}
+
+async function saveMessage(extra) {
+  const c = cdata, d = {...extra};
+  if ($('#body')) d.body_text = $('#body').value;
+  if ($('#caption')) d.caption = $('#caption').value;
+  if ($('#tplName')) { d.template_name = $('#tplName').value; d.template_language = $('#tplLang').value;
+    d.template_vars = $('#tplVars').value.split(','); d.template_header = $('#tplHeader').value; }
+  await act(async () => { cdata = await api('/campaigns/' + c.id, {method:'PUT', body:d}); if (extra.mode) renderMessage(); });
+}
+async function rmImage() { await act(async () => { cdata = await api(`/campaigns/${cdata.id}/image`, {method:'DELETE'}); renderMessage(); }); }
+
+/* ------------------------------ contacts tab ------------------------------ */
+function renderContacts() {
+  const c = cdata;
+  $('#tabBody').innerHTML = `<div class="card">
+    <h3>Add contacts</h3>
+    <div class="hint">Upload CSV, XLS or XLSX. The app finds the phone column (and a name column) automatically; every other column can be used as a <code>{variable}</code>. Large files are fine. Numbers need a country code, or set a default country in Settings.</div>
+    <div class="row" style="margin-top:10px"><input type="file" id="cfile" accept=".csv,.xls,.xlsx,.txt"><button class="btn" id="cup">Upload file</button></div>
+    <label>Or enter numbers manually</label>
+    <textarea id="manual" style="min-height:80px" placeholder="923001234567&#10;923331234567, Ayesha"></textarea>
+    <button class="btn" id="cman" style="margin-top:8px">Add numbers</button>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;margin-top:16px"><input type="checkbox" id="consent" style="width:auto;margin-top:4px">
+      <span>I confirm these people opted in to receive WhatsApp messages from this business.</span></label>
+    <div id="importResult"></div>
+  </div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${c.stats.total} contacts in this campaign</h3>
+    <button class="btn danger" id="clr" ${c.running?'disabled':''}>Remove all</button></div>
+    <div id="cprev" style="margin-top:8px"></div></div>`;
+  const doImport = promise => act(async () => {
+    const r = await promise();
+    $('#importResult').innerHTML = `<div class="alert">Added <b>${r.added}</b>. Already in campaign: ${r.already_in_campaign - r.duplicates_in_file < 0 ? 0 : r.already_in_campaign}. Invalid numbers: ${r.invalid}${r.invalid_samples.length ? ' (e.g. ' + r.invalid_samples.slice(0,3).map(esc).join(', ') + ')' : ''}. Skipped because opted out: ${r.opted_out}.</div>`;
+    await refreshCampaign(false); loadList(true); loadPreview();
+  });
+  $('#cup').onclick = () => { const f = $('#cfile').files[0]; if (!f) return toast('Choose a file first');
+    const fd = new FormData(); fd.append('file', f); fd.append('consent', $('#consent').checked); doImport(() => api(`/campaigns/${c.id}/contacts/upload`, {method:'POST', body:fd})); };
+  $('#cman').onclick = () => doImport(() => api(`/campaigns/${c.id}/contacts/manual`, {method:'POST', body:{text:$('#manual').value, consent:$('#consent').checked}}));
+  $('#clr').onclick = () => confirm('Remove every contact from this campaign?') && act(async () => { await api(`/campaigns/${c.id}/contacts`, {method:'DELETE'}); await refreshCampaign(false); renderContacts(); loadList(true); });
+  loadPreview();
+}
+async function loadPreview() {
+  const el = $('#cprev'); if (!el) return;
+  const r = await api(`/campaigns/${cdata.id}/contacts?page=1`);
+  el.innerHTML = r.rows.length ? tableHtml(r.rows.slice(0, 8)) + (r.total > 8 ? `<div class="hint">…and ${r.total - 8} more (see History)</div>` : '') : '<div class="hint">No contacts yet.</div>';
+}
+
+/* ------------------------------ history tab ------------------------------ */
+let hist = {status:'', q:'', page:1};
+function tableHtml(rows) {
+  return `<table><thead><tr><th>Number</th><th>Name</th><th>Status</th><th>Details</th></tr></thead><tbody>${rows.map(r => `<tr>
+    <td>${esc(r.phone)}</td><td>${esc(r.name)}</td>
+    <td><span class="pill" style="background:${STATUS_COLORS[r.status]}">${r.status}</span></td>
+    <td>${esc(r.error_text || (r.sent_at ? 'Sent ' + fmtLocal(r.sent_at) : ''))}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderHistory() {
+  $('#tabBody').innerHTML = `<div class="card">
+    <div class="row"><select id="hs" style="width:auto">${['','pending','sent','delivered','read','failed','skipped'].map(s => `<option value="${s}" ${hist.status===s?'selected':''}>${s ? s[0].toUpperCase()+s.slice(1) : 'All statuses'}</option>`).join('')}</select>
+    <input type="text" id="hq" placeholder="Search number or name" style="width:240px" value="${esc(hist.q)}">
+    <a class="btn" href="/api/campaigns/${cdata.id}/export.csv" style="text-decoration:none">Export report (CSV)</a></div>
+    <div id="hbody" style="margin-top:10px"></div></div>`;
+  $('#hs').onchange = e => { hist.status = e.target.value; hist.page = 1; loadHistory(); };
+  $('#hq').oninput = e => { hist.q = e.target.value; hist.page = 1; clearTimeout(renderHistory.t); renderHistory.t = setTimeout(loadHistory, 300); };
+  loadHistory();
+}
+async function loadHistory() {
+  const el = $('#hbody'); if (!el) return;
+  const r = await api(`/campaigns/${cdata.id}/contacts?status=${hist.status}&q=${encodeURIComponent(hist.q)}&page=${hist.page}`);
+  el.innerHTML = (r.rows.length ? tableHtml(r.rows) : '<div class="hint">Nothing to show.</div>') +
+    `<div class="row" style="margin-top:10px"><button class="btn" ${hist.page<=1?'disabled':''} id="hp">Previous</button><span class="hint">Page ${r.page} of ${r.pages} · ${r.total} contacts</span><button class="btn" ${hist.page>=r.pages?'disabled':''} id="hn">Next</button></div>`;
+  $('#hp').onclick = () => { hist.page--; loadHistory(); }; $('#hn').onclick = () => { hist.page++; loadHistory(); };
+}
+
+/* ------------------------------ run controls ------------------------------ */
+async function ctl(what) { await act(async () => { await saveMessage({}); cdata = await api(`/campaigns/${cdata.id}/${what}`, {method:'POST'}); renderCampaign(); loadList(true); }); }
+async function retry() { await act(async () => { await api(`/campaigns/${cdata.id}/retry-failed`, {method:'POST'}); await refreshCampaign(true); }); }
+async function schedule() {
+  const v = $('#when').value; if (!v) return toast('Pick a date and time first');
+  await act(async () => { await saveMessage({}); cdata = await api(`/campaigns/${cdata.id}/schedule`, {method:'POST', body:{scheduled_at:new Date(v).toISOString()}}); renderCampaign(); loadList(true); toast('Scheduled'); });
+}
+async function rename() { const n = prompt('Campaign name', cdata.name); if (n) await act(async () => { cdata = await api('/campaigns/' + cdata.id, {method:'PUT', body:{name:n}}); renderCampaign(); loadList(true); }); }
+async function dup() { await act(async () => { const c = await api(`/campaigns/${cdata.id}/duplicate`, {method:'POST'}); await loadList(); openCampaign(c.id); }); }
+async function del() { if (confirm(`Delete "${cdata.name}" and its history?`)) await act(async () => { await api('/campaigns/' + cdata.id, {method:'DELETE'}); current = null; clearInterval(timer); await loadList(); campaigns.length ? openCampaign(campaigns[0].id) : renderEmpty(); }); }
+
+/* ------------------------------ AI voice ------------------------------ */
+const micBtn = (target, kind, locked) => aiOn ? `<button class="btn small" data-mic="${target}" data-kind="${kind}" ${locked ? 'disabled' : ''}>🎤 Voice</button>` : '';
+
+async function blobToWav(blob) {                     // browser recording -> 16 kHz mono WAV (base64)
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer()); ctx.close();
+  const rate = 16000, off = new OfflineAudioContext(1, Math.max(1, Math.ceil(buf.duration * rate)), rate);
+  const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+  const pcm = (await off.startRendering()).getChannelData(0);
+  const dv = new DataView(new ArrayBuffer(44 + pcm.length * 2));
+  const w = (o, str) => [...str].forEach((ch, i) => dv.setUint8(o + i, ch.charCodeAt(0)));
+  w(0, 'RIFF'); dv.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true);
+  dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, pcm.length * 2, true);
+  for (let i = 0; i < pcm.length; i++) { const x = Math.max(-1, Math.min(1, pcm[i])); dv.setInt16(44 + i * 2, x < 0 ? x * 0x8000 : x * 0x7FFF, true); }
+  const bytes = new Uint8Array(dv.buffer); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function toggleMic(btn) {
+  if (mic) { mic.stop(); return; }                   // second click = stop
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({audio: true}); }
+  catch (e) { return toast('Microphone is blocked. Click the lock icon in the address bar and allow the microphone.'); }
+  const target = $('#' + btn.dataset.mic), kind = btn.dataset.kind, msg = $('#micMsg'), chunks = [], t0 = Date.now();
+  const rec = new MediaRecorder(stream);
+  const clock = setInterval(() => { const sec = Math.floor((Date.now() - t0) / 1000);
+    btn.textContent = `⏹ Stop ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; if (sec >= 120) rec.stop(); }, 400);
+  btn.textContent = '⏹ Stop 0:00'; btn.classList.add('primary'); msg.textContent = 'Listening… speak now, then press Stop.';
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = async () => {
+    clearInterval(clock); stream.getTracks().forEach(t => t.stop()); mic = null;
+    btn.classList.remove('primary'); btn.disabled = true; btn.textContent = 'Working…'; msg.textContent = 'Transcribing and writing…';
+    try {
+      const wav = await blobToWav(new Blob(chunks, {type: rec.mimeType}));
+      const r = await api('/ai/voice', {method: 'POST', body: {audio: wav, kind}});
+      const before = target.value; target.value = r.text;
+      msg.innerHTML = `You said: “${esc(r.transcript)}” – check the text, then press Save. <button class="btn small" id="undoMic">Undo</button>`;
+      $('#undoMic').onclick = () => { target.value = before; msg.textContent = ''; };
+    } catch (e) { msg.textContent = ''; toast(e.message); }
+    btn.disabled = false; btn.textContent = '🎤 Voice';
+  };
+  mic = rec; rec.start();
+}
+
+/* ------------------------------ settings ------------------------------ */
+$('#setBtn').onclick = async () => {
+  view = 'settings'; clearInterval(timer); clearInterval(qrTimer); loadList(true);
+  const s = await api('/settings'); connMode = s.connection_mode; aiOn = s.has_ai_key;
+  $('#view').innerHTML = `<h2>Settings</h2><div class="hint">Everything is stored on this computer only.</div>
+  <div class="card"><h3>Connection method</h3>
+    <div class="seg" id="cm">
+      <label class="${s.connection_mode==='api'?'on':''}"><input type="radio" name="cm" value="api" ${s.connection_mode==='api'?'checked':''}>Official WhatsApp Business API (recommended)</label>
+      <label class="${s.connection_mode==='qr'?'on':''}"><input type="radio" name="cm" value="qr" ${s.connection_mode==='qr'?'checked':''}>Scan QR code (WhatsApp Web, unofficial)</label>
+    </div>
+    <label>Default country for local numbers</label><input type="text" id="s_reg" maxlength="2" value="${esc(s.default_region)}" placeholder="PK, US, GB, IN…" style="max-width:160px">
+  </div>
+
+  <div class="card"><h3>AI voice writer (optional)</h3>
+    <div class="hint">Connect a free Gemini API key and a 🎤 Voice button appears next to your message and caption boxes. You speak (any language), it writes clear English text for you to check.</div>
+    <div class="grid2"><div><label>Gemini API key</label><input type="password" id="ai_key" placeholder="${s.has_ai_key ? 'saved – leave blank to keep' : 'Get a free key at aistudio.google.com'}" autocomplete="off"></div>
+    <div><label>Model</label><input type="text" id="ai_model" value="${esc(s.ai_model)}"></div></div>
+    <label>About your business (helps the AI write in your style)</label><textarea id="ai_about" style="min-height:70px" placeholder="e.g. Tech Hub – IT courses and services in Gujranwala…">${esc(s.ai_about)}</textarea>
+    <div class="hint">Your voice recording is sent to Google to be transcribed. On the free tier Google may use it to improve its products, so do not record private or sensitive details.</div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="ai_test">Test AI key</button></div><div id="ai_out"></div>
+  </div>
+
+  <div id="qrBox">
+   <div class="card"><h3>Link your WhatsApp with a QR code</h3>
+    <div class="alert">Unofficial method. It automates WhatsApp Web, which WhatsApp's terms do not allow for bulk messaging. Your number can be restricted or permanently banned, and the risk rises with volume, new numbers and people who report or block you. Use it only for people who agreed to hear from you, and prefer a number you can afford to lose.</div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="qrOpen">Open WhatsApp</button><button class="btn" id="qrClose">Disconnect browser</button></div>
+    <div id="qrStatus" class="hint" style="margin-top:10px"></div><div id="qrImg"></div>
+    <div class="hint">A browser window opens. On your phone: WhatsApp → Settings → Linked devices → Link a device, then scan the QR code (here or in that window). Keep that window open (you may minimise it) while campaigns run. You stay logged in next time.</div>
+   </div>
+   <div class="card"><h3>Safety pacing</h3>
+    <div class="grid2">
+      <div><label>Minimum delay between messages (seconds, at least 5)</label><input type="number" id="s_min" min="5" value="${esc(s.qr_min_delay)}"></div>
+      <div><label>Maximum delay (seconds)</label><input type="number" id="s_max" min="5" value="${esc(s.qr_max_delay)}"></div>
+      <div><label>Daily limit (messages per 24 h, max 500)</label><input type="number" id="s_cap" min="1" max="500" value="${esc(s.qr_daily_cap)}"></div>
+      <div><label>Rest after every N messages</label><input type="number" id="s_bs" min="0" value="${esc(s.qr_batch_size)}"></div>
+      <div><label>Rest length (minutes)</label><input type="number" id="s_bp" min="0" value="${esc(s.qr_batch_pause_min)}"></div>
+    </div>
+    <div class="hint">When the daily limit is reached the campaign schedules itself to continue as soon as slots free up (the app must be open). Start new numbers with 20–50 per day and increase slowly.</div>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" id="s_search" style="width:auto;margin-top:4px" ${s.qr_use_search === '0' ? '' : 'checked'}>
+      <span>Open chats with WhatsApp's search bar (faster – WhatsApp is not reloaded for every number). If a number cannot be matched safely the app loads the chat the normal way. Turn off if it ever opens the wrong chat.</span></label>
+    <label>Footer added to every text/caption (leave empty for none)</label><input type="text" id="s_foot" value="${esc(s.qr_footer)}">
+    <div class="hint">Recommended: tell people how to opt out. In QR mode replies are not detected automatically, so add people who reply STOP in the <b>Opt-outs</b> list.</div>
+   </div>
+  </div>
+
+  <div id="apiBox">
+   <div class="card"><h3>WhatsApp Business connection</h3>
+    <label>Access token</label><input type="password" id="s_token" placeholder="${s.has_token ? s.token_hint + ' (saved – leave blank to keep)' : 'Paste your access token'}" autocomplete="off">
+    <div class="grid2"><div><label>Phone number ID</label><input type="text" id="s_pid" value="${esc(s.phone_number_id)}"></div>
+    <div><label>WhatsApp Business Account ID</label><input type="text" id="s_waba" value="${esc(s.waba_id)}"></div></div>
+    <div class="grid2"><div><label>Messages per second</label><input type="number" id="s_rate" step="0.5" min="0.1" value="${esc(s.rate_per_second)}"></div></div>
+    <div class="hint">The app puts no cap on the total. This is only the sending speed. Meta allows up to 80 per second by default; your daily limit depends on your account tier.</div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="s_test">Test connection</button></div><div id="s_out"></div>
+   </div>
+   <div class="card"><h3>Delivery tracking (optional)</h3>
+    <div class="hint">Needed only for Delivered / Read status and automatic STOP replies. Callback URL: <code>https://YOUR-TUNNEL-ADDRESS/webhook</code></div>
+    <label>Verify token</label><code>${esc(s.verify_token)}</code>
+    <label>App secret (optional)</label><input type="password" id="s_secret" placeholder="${s.has_app_secret ? 'saved – leave blank to keep' : 'From Meta app → Settings → Basic'}" autocomplete="off">
+   </div>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="btn primary" id="s_save">Save settings</button></div>`;
+
+  const val = id => $(id).value;
+  const modeNow = () => document.querySelector('#cm input:checked').value;
+  const toggle = () => { const m = modeNow(); $('#qrBox').style.display = m === 'qr' ? '' : 'none'; $('#apiBox').style.display = m === 'api' ? '' : 'none';
+    document.querySelectorAll('#cm label').forEach(l => l.classList.toggle('on', l.querySelector('input').checked)); };
+  document.querySelectorAll('#cm input').forEach(i => i.onchange = toggle); toggle();
+  const save = async () => {
+    await api('/settings', {method:'POST', body:{connection_mode:modeNow(), access_token:val('#s_token'), phone_number_id:val('#s_pid'), waba_id:val('#s_waba'),
+      default_region:val('#s_reg'), rate_per_second:val('#s_rate'), app_secret:val('#s_secret'),
+      qr_min_delay:val('#s_min'), qr_max_delay:val('#s_max'), qr_daily_cap:val('#s_cap'), qr_batch_size:val('#s_bs'), qr_batch_pause_min:val('#s_bp'), qr_footer:val('#s_foot'), qr_use_search:$('#s_search').checked ? '1' : '0',
+      ai_key:val('#ai_key'), ai_model:val('#ai_model'), ai_about:val('#ai_about')}});
+    connMode = modeNow(); refreshAcct();
+  };
+  $('#s_save').onclick = () => act(async () => { await save(); toast('Settings saved'); });
+  $('#ai_test').onclick = () => act(async () => { await save(); try { await api('/ai/test', {method:'POST'}); $('#ai_out').innerHTML = '<div class="alert">AI key works ✓ The 🎤 Voice button now shows in the Message tab.</div>'; }
+    catch (e) { $('#ai_out').innerHTML = `<div class="alert err">${esc(e.message)}</div>`; } refreshAcct(); });
+  $('#s_test').onclick = () => act(async () => {
+    await save();
+    try { const r = await api('/settings/test', {method:'POST'});
+      $('#s_out').innerHTML = `<div class="alert">Connected as <b>${esc(r.info.verified_name || '')}</b> (${esc(r.info.display_phone_number || '')}). Quality rating: ${esc(r.info.quality_rating || 'n/a')}.</div>`; refreshAcct();
+    } catch (e) { $('#s_out').innerHTML = `<div class="alert err">${esc(e.message)}</div>`; }
+  });
+
+  const QR_TEXT = {closed:'Not connected. Click “Open WhatsApp”.', loading:'Loading WhatsApp Web…', qr:'Scan this QR code with your phone (WhatsApp → Linked devices → Link a device).', connected:'Connected ✓ You can now send campaigns.'};
+  const poll = async () => { try { const r = await api('/qr/status'); $('#qrStatus').textContent = QR_TEXT[r.state] || r.state;
+      $('#qrImg').innerHTML = r.qr ? `<img class="preview" style="max-width:260px;max-height:260px;background:#fff;padding:8px" src="data:image/png;base64,${r.qr}" alt="WhatsApp QR code">` : ''; refreshAcct(); } catch (e) {} };
+  $('#qrOpen').onclick = () => act(async () => { $('#qrStatus').textContent = 'Opening browser…'; await api('/qr/open', {method:'POST'}); poll(); });
+  $('#qrClose').onclick = () => act(async () => { await api('/qr/close', {method:'POST'}); poll(); });
+  poll(); qrTimer = setInterval(() => { if (view !== 'settings') clearInterval(qrTimer); else poll(); }, 2500);
+};
+
+/* ------------------------------ opt-outs ------------------------------ */
+$('#optBtn').onclick = async () => {
+  view = 'optouts'; clearInterval(timer); clearInterval(qrTimer); loadList(true);
+  const rows = await api('/optouts');
+  $('#view').innerHTML = `<h2>Opt-outs</h2><div class="hint">Numbers here are never messaged by any campaign. People who reply STOP or UNSUBSCRIBE are added automatically when the webhook is connected.</div>
+  <div class="card"><label>Add numbers (one per line)</label><textarea id="o_text" style="min-height:70px"></textarea>
+    <button class="btn" id="o_add" style="margin-top:8px">Add to opt-out list</button></div>
+  <div class="card"><h3>${rows.length} opted-out numbers</h3>${rows.length ? `<table><tbody>${rows.map(r => `<tr><td>${esc(r.phone)}</td><td>${esc(r.reason)}</td><td>${fmtLocal(r.created_at)}</td><td><button class="btn" onclick="rmOpt('${esc(r.phone)}')">Remove</button></td></tr>`).join('')}</tbody></table>` : '<div class="hint">Nobody has opted out yet.</div>'}</div>`;
+  $('#o_add').onclick = () => act(async () => { await api('/optouts', {method:'POST', body:{text:$('#o_text').value}}); $('#optBtn').onclick(); });
+};
+async function rmOpt(p) { if (confirm('Allow messaging this number again? Only do this if they asked to be re-subscribed.')) await act(async () => { await api('/optouts/' + p, {method:'DELETE'}); $('#optBtn').onclick(); }); }
+
+async function refreshAcct() {
+  const s = await api('/settings'); connMode = s.connection_mode; aiOn = s.has_ai_key;
+  if (connMode === 'qr') { const q = await api('/qr/status'); $('#acct').textContent = q.state === 'connected' ? 'QR mode · connected' : 'QR mode · not connected (open Settings)'; }
+  else $('#acct').textContent = s.has_token && s.phone_number_id ? 'Official API · connected' : 'Not connected – open Settings';
+}
+
+(async () => {
+  await refreshAcct(); await loadList();
+  const s = await api('/settings');
+  if (s.connection_mode === 'api' && !s.has_token) $('#setBtn').click(); else if (campaigns.length) openCampaign(campaigns[0].id);
+})();
+</script>
+</body>
+</html>
