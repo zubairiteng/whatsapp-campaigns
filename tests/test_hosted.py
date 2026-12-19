@@ -22,3 +22,8 @@ sig = hmac.digest(b"test", b"{}", "sha256").hex()
 assert client.post("/webhook", data=b"{}", content_type="application/json",
                    headers={"X-Hub-Signature-256":"sha256="+sig}).status_code == 200
 print("Hosted tests passed")
+assert client.get("/healthz").data == b"ok"
+assert b"Temporary test only" not in client.get("/", auth=auth).data
+os.environ["TEMPORARY_DEMO"] = "1"
+assert b"Temporary test only" in client.get("/", auth=auth).data
+assert client.get("/api/settings").status_code == 401

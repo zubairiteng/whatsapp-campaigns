@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: whatsapp-campaigns-test
+    runtime: docker
+    branch: cloud-client-test
+    plan: free
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: CLIENT_PASSWORD
+        generateValue: true
+      - key: TEMPORARY_DEMO
+        value: "1"
