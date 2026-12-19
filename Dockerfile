@@ -10,7 +10,7 @@ RUN --mount=type=secret,id=ca,mode=0444,target=/etc/ssl/certs/ca-certificates.cr
 RUN --mount=type=secret,id=ca,mode=0444,target=/etc/ssl/certs/ca-certificates.crt \
     NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt playwright install --with-deps --only-shell chromium && \
     useradd -m runner && install -d -o runner -g runner -m 700 /data
-COPY app app
-COPY hosted.py .
+COPY --chown=runner:runner app app
+COPY --chown=runner:runner hosted.py .
 USER runner
 CMD ["python","hosted.py"]
