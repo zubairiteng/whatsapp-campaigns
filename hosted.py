@@ -43,4 +43,4 @@ def hosted_app():
 if __name__ == "__main__":
     application = hosted_app()
     start_scheduler()
-    serve(application, host="0.0.0.0", port=8080)
+    serve(application, host="0.0.0.0", port=int(os.getenv("PORT", "8080")))
