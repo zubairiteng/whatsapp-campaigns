@@ -1,0 +1,46 @@
+"""Single-client service behind a dedicated HTTPS reverse proxy."""
+import os
+import hmac
+from flask import request, Response
+from waitress import serve
+from app.server import create_app
+from app.sender import start_scheduler
+from app import db
+
+
+def hosted_app():
+    password = os.environ["CLIENT_PASSWORD"].encode()
+    if len(password) < 20:
+        raise ValueError("Set a random CLIENT_PASSWORD of at least 20 bytes")
+    app = create_app()
+
+    @app.before_request
+    def protect():
+        if request.endpoint == "webhook_verify":
+            if not db.get_settings().get("verify_token"):
+                return Response(status=403)
+            return
+        if request.endpoint == "webhook_receive":
+            if not db.get_settings().get("app_secret"):
+                return Response(status=403)
+            return
+        auth = request.authorization
+        if not (auth and auth.type == "basic" and auth.username == "client"
+                and hmac.compare_digest((auth.password or "").encode(), password)):
+            return Response(status=401, headers={"WWW-Authenticate": 'Basic realm="Campaigns"'})
+        if request.method not in ("GET", "HEAD") and request.headers.get("Origin") != "https://" + request.host:
+            return Response(status=403)
+
+    @app.after_request
+    def private(response):
+        response.headers.update({"Cache-Control": "no-store", "X-Frame-Options": "DENY",
+                                 "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer"})
+        return response
+
+    return app
+
+
+if __name__ == "__main__":
+    application = hosted_app()
+    start_scheduler()
+    serve(application, host="0.0.0.0", port=8080)

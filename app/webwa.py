@@ -6,6 +6,7 @@ opt-out footer. WhatsApp Web's page layout changes from time to time: if sending
 after a WhatsApp update, only the SEL table below needs adjusting.
 """
 import base64
+import os
 import logging
 import queue
 import re
@@ -176,7 +177,7 @@ class WebSession:
         last = None
         for channel in ("msedge", "chrome", None):
             try:
-                kw = dict(user_data_dir=str(PROFILE_DIR), headless=False, no_viewport=True,
+                kw = dict(user_data_dir=str(PROFILE_DIR), headless=os.getenv("WACAMP_HEADLESS") == "1", no_viewport=True,
                           chromium_sandbox=True,                       # removes the "--no-sandbox" warning bar
                           ignore_default_args=["--enable-automation"],  # removes "controlled by automation" bar
                           args=["--start-maximized", "--disable-notifications",

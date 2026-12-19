@@ -464,7 +464,7 @@ $('#setBtn').onclick = async () => {
     <div class="row" style="margin-top:12px"><button class="btn" id="s_test">Test connection</button></div><div id="s_out"></div>
    </div>
    <div class="card"><h3>Delivery tracking (optional)</h3>
-    <div class="hint">Needed only for Delivered / Read status and automatic STOP replies. Callback URL: <code>https://YOUR-TUNNEL-ADDRESS/webhook</code></div>
+    <div class="hint">Needed only for Delivered / Read status and automatic STOP replies. Callback URL: <code>${location.origin}/webhook</code></div>
     <label>Verify token</label><code>${esc(s.verify_token)}</code>
     <label>App secret (optional)</label><input type="password" id="s_secret" placeholder="${s.has_app_secret ? 'saved – leave blank to keep' : 'From Meta app → Settings → Basic'}" autocomplete="off">
    </div>

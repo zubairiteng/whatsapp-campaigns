@@ -1,0 +1,7 @@
+*
+!app/
+!hosted.py
+!requirements-hosted.txt
+**/__pycache__
+**/*.db
+**/.env*

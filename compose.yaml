@@ -1,0 +1,18 @@
+services:
+  campaigns:
+    build: .
+    restart: unless-stopped
+    init: true
+    shm_size: 1gb
+    environment:
+      CLIENT_PASSWORD: ${CLIENT_PASSWORD:?Set CLIENT_PASSWORD}
+    volumes:
+      - data:/data
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN}
+volumes:
+  data:
